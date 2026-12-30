@@ -1,0 +1,327 @@
+# VS Code REST Client. Виконувати послідовно на порожньому сервері.
+@baseUrl = http://localhost:3000
+@missing = 00000000-0000-4000-8000-000000000000
+@filmId = {{film.response.body.$.id}}
+@hallId = {{hall.response.body.$.id}}
+@showingId = {{showing.response.body.$.id}}
+@bookingId = {{booking.response.body.$.id}}
+@freeFilmId = {{freeFilm.response.body.$.id}}
+@freeHallId = {{freeHall.response.body.$.id}}
+
+### 200 GET /films
+GET {{baseUrl}}/films
+
+### 201 POST /films
+# @name film
+POST {{baseUrl}}/films
+Content-Type: application/json
+
+{"title":"Тіні забутих предків","durationMinutes":97,"releaseYear":1965}
+
+### 200 GET /films/{{filmId}}
+GET {{baseUrl}}/films/{{filmId}}
+
+### 200 PATCH /films/{{filmId}}
+PATCH {{baseUrl}}/films/{{filmId}}
+Content-Type: application/json
+
+{"durationMinutes":98}
+
+### 400 POST /films
+POST {{baseUrl}}/films
+Content-Type: application/json
+
+{"title":"Тест"}
+
+### 400 POST /films
+POST {{baseUrl}}/films
+Content-Type: application/json
+
+{"title":"Тіні забутих предків","durationMinutes":"97","releaseYear":1965}
+
+### 400 PATCH /films/{{filmId}}
+PATCH {{baseUrl}}/films/{{filmId}}
+Content-Type: application/json
+
+{"title":45}
+
+### 404 GET /films/{{missing}}
+GET {{baseUrl}}/films/{{missing}}
+
+### 404 PATCH /films/{{missing}}
+PATCH {{baseUrl}}/films/{{missing}}
+Content-Type: application/json
+
+{"title":"Тест"}
+
+### 404 DELETE /films/{{missing}}
+DELETE {{baseUrl}}/films/{{missing}}
+
+### 201 POST /halls
+# @name hall
+POST {{baseUrl}}/halls
+Content-Type: application/json
+
+{"name":"Синій","rows":3,"seatsPerRow":5}
+
+### 200 GET /halls
+GET {{baseUrl}}/halls
+
+### 200 GET /halls/{{hallId}}
+GET {{baseUrl}}/halls/{{hallId}}
+
+### 409 POST /halls
+POST {{baseUrl}}/halls
+Content-Type: application/json
+
+{"name":"Синій","rows":3,"seatsPerRow":5}
+
+### 400 POST /halls
+POST {{baseUrl}}/halls
+Content-Type: application/json
+
+{"rows":2,"seatsPerRow":3}
+
+### 400 POST /halls
+POST {{baseUrl}}/halls
+Content-Type: application/json
+
+{"name":"Синій","rows":0,"seatsPerRow":5}
+
+### 400 POST /halls
+POST {{baseUrl}}/halls
+Content-Type: application/json
+
+{"name":"Синій","rows":3,"seatsPerRow":1.5}
+
+### 400 POST /halls
+POST {{baseUrl}}/halls
+Content-Type: application/json
+
+{"name":"Синій","rows":"2","seatsPerRow":5}
+
+### 404 GET /halls/{{missing}}
+GET {{baseUrl}}/halls/{{missing}}
+
+### 404 DELETE /halls/{{missing}}
+DELETE {{baseUrl}}/halls/{{missing}}
+
+### 201 POST /showings
+# @name showing
+POST {{baseUrl}}/showings
+Content-Type: application/json
+
+{"filmId":"{{filmId}}","hallId":"{{hallId}}","startsAt":"2099-08-01T16:30:00Z","price":12500}
+
+### 409 DELETE /films/{{filmId}}
+DELETE {{baseUrl}}/films/{{filmId}}
+
+### 409 DELETE /halls/{{hallId}}
+DELETE {{baseUrl}}/halls/{{hallId}}
+
+### 400 POST /showings
+POST {{baseUrl}}/showings
+Content-Type: application/json
+
+{"filmId":"{{missing}}","hallId":"{{hallId}}","startsAt":"2099-08-01T16:30:00Z","price":12500}
+
+### 400 POST /showings
+POST {{baseUrl}}/showings
+Content-Type: application/json
+
+{"filmId":"{{filmId}}","hallId":"{{missing}}","startsAt":"2099-08-01T16:30:00Z","price":12500}
+
+### 400 POST /showings
+POST {{baseUrl}}/showings
+Content-Type: application/json
+
+{"filmId":"{{filmId}}","hallId":"{{hallId}}","startsAt":"2000-01-01T12:00:00Z","price":12500}
+
+### 400 POST /showings
+POST {{baseUrl}}/showings
+Content-Type: application/json
+
+{"filmId":"{{filmId}}","hallId":"{{hallId}}","startsAt":"2099-02-29T19:00:00Z","price":12500}
+
+### 400 POST /showings
+POST {{baseUrl}}/showings
+Content-Type: application/json
+
+{"filmId":"{{filmId}}","hallId":"{{hallId}}","startsAt":"invalid","price":12500}
+
+### 400 POST /showings
+POST {{baseUrl}}/showings
+Content-Type: application/json
+
+{"filmId":"{{filmId}}","hallId":"{{hallId}}","startsAt":"2099-08-01T16:30:00Z","price":0}
+
+### 400 POST /showings
+POST {{baseUrl}}/showings
+Content-Type: application/json
+
+{"filmId":"{{filmId}}","hallId":"{{hallId}}","startsAt":"2099-08-01T16:30:00Z","price":1.25}
+
+### 200 GET /showings
+GET {{baseUrl}}/showings
+
+### 200 GET /showings
+GET {{baseUrl}}/showings?filmId={{filmId}}&date=2099-08-01
+
+### 200 GET /showings — друга сторінка, сортування за спаданням
+GET {{baseUrl}}/showings?page=2&limit=2&sort=desc
+
+### 200 GET /showings — фільтри та перша сторінка
+GET {{baseUrl}}/showings?filmId={{filmId}}&date=2099-08-01&sort=asc&page=1&limit=1
+
+### 400 GET /showings — некоректний ідентифікатор
+GET {{baseUrl}}/showings?filmId=wrong
+
+### 400 GET /showings — нульова сторінка
+GET {{baseUrl}}/showings?page=0
+
+### 400 GET /showings — дробовий номер сторінки
+GET {{baseUrl}}/showings?page=1.5
+
+### 400 GET /showings — забагато результатів
+GET {{baseUrl}}/showings?limit=101
+
+### 400 GET /showings — нульовий ліміт
+GET {{baseUrl}}/showings?limit=0
+
+### 400 GET /showings — невідомий напрям сортування
+GET {{baseUrl}}/showings?sort=wrong
+
+### 400 GET /showings
+GET {{baseUrl}}/showings?date=01-08-2099
+
+### 400 GET /showings
+GET {{baseUrl}}/showings?date=2099-02-29
+
+### 200 GET /showings/{{showingId}}
+GET {{baseUrl}}/showings/{{showingId}}
+
+### 200 GET /showings/{{showingId}}/seats
+GET {{baseUrl}}/showings/{{showingId}}/seats
+
+### 404 GET /showings/{{missing}}
+GET {{baseUrl}}/showings/{{missing}}
+
+### 404 GET /showings/{{missing}}/seats
+GET {{baseUrl}}/showings/{{missing}}/seats
+
+### 404 GET /showings/{{missing}}/bookings
+GET {{baseUrl}}/showings/{{missing}}/bookings
+
+### 200 GET /bookings
+GET {{baseUrl}}/bookings
+
+### 404 POST /showings/{{missing}}/bookings
+POST {{baseUrl}}/showings/{{missing}}/bookings
+Content-Type: application/json
+
+{"seats":[{"row":1,"seat":2}]}
+
+### 400 POST /showings/{{showingId}}/bookings
+POST {{baseUrl}}/showings/{{showingId}}/bookings
+Content-Type: application/json
+
+{"seats":[]}
+
+### 400 POST /showings/{{showingId}}/bookings
+POST {{baseUrl}}/showings/{{showingId}}/bookings
+Content-Type: application/json
+
+{"seats":[{}]}
+
+### 400 POST /showings/{{showingId}}/bookings
+POST {{baseUrl}}/showings/{{showingId}}/bookings
+Content-Type: application/json
+
+{"seats":[{"row":1}]}
+
+### 400 POST /showings/{{showingId}}/bookings
+POST {{baseUrl}}/showings/{{showingId}}/bookings
+Content-Type: application/json
+
+{"seats":[{"row":1,"seat":2},{"row":1,"seat":2}]}
+
+### 400 POST /showings/{{showingId}}/bookings
+POST {{baseUrl}}/showings/{{showingId}}/bookings
+Content-Type: application/json
+
+{"seats":[{"row":4,"seat":1}]}
+
+### 400 POST /showings/{{showingId}}/bookings
+POST {{baseUrl}}/showings/{{showingId}}/bookings
+Content-Type: application/json
+
+{"seats":[{"row":2,"seat":6}]}
+
+### 400 POST /showings/{{showingId}}/bookings
+POST {{baseUrl}}/showings/{{showingId}}/bookings
+Content-Type: application/json
+
+{"seats":[{"row":0,"seat":1}]}
+
+### 400 POST /showings/{{showingId}}/bookings
+POST {{baseUrl}}/showings/{{showingId}}/bookings
+Content-Type: application/json
+
+{"seats":[{"row":1,"seat":1.5}]}
+
+### 400 POST /showings/{{showingId}}/bookings
+POST {{baseUrl}}/showings/{{showingId}}/bookings
+Content-Type: application/json
+
+{"seats":[null]}
+
+### 201 POST /showings/{{showingId}}/bookings
+# @name booking
+POST {{baseUrl}}/showings/{{showingId}}/bookings
+Content-Type: application/json
+
+{"seats":[{"row":1,"seat":2},{"row":1,"seat":3}]}
+
+### 409 POST /showings/{{showingId}}/bookings
+POST {{baseUrl}}/showings/{{showingId}}/bookings
+Content-Type: application/json
+
+{"seats":[{"row":1,"seat":4},{"row":1,"seat":3}]}
+
+### 200 GET /showings/{{showingId}}/seats
+GET {{baseUrl}}/showings/{{showingId}}/seats
+
+### 200 GET /showings/{{showingId}}/bookings
+GET {{baseUrl}}/showings/{{showingId}}/bookings
+
+### 200 GET /bookings
+GET {{baseUrl}}/bookings
+
+### 204 DELETE /bookings/{{bookingId}}
+DELETE {{baseUrl}}/bookings/{{bookingId}}
+
+### 200 GET /showings/{{showingId}}/seats
+GET {{baseUrl}}/showings/{{showingId}}/seats
+
+### 404 DELETE /bookings/{{bookingId}}
+DELETE {{baseUrl}}/bookings/{{bookingId}}
+
+### 201 POST /films
+# @name freeFilm
+POST {{baseUrl}}/films
+Content-Type: application/json
+
+{"title":"Тестовий фільм","durationMinutes":97,"releaseYear":1965}
+
+### 204 DELETE /films/{{freeFilmId}}
+DELETE {{baseUrl}}/films/{{freeFilmId}}
+
+### 201 POST /halls
+# @name freeHall
+POST {{baseUrl}}/halls
+Content-Type: application/json
+
+{"name":"Зелений","rows":3,"seatsPerRow":5}
+
+### 204 DELETE /halls/{{freeHallId}}
+DELETE {{baseUrl}}/halls/{{freeHallId}}

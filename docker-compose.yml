@@ -1,0 +1,19 @@
+name: goit-cinema-hw2
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${DB_USERNAME:?set DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+      POSTGRES_DB: ${DB_DATABASE:?set DB_DATABASE}
+    ports:
+      - "127.0.0.1:${DB_PORT:?set DB_PORT}:5432"
+    volumes:
+      - cinema_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+volumes:
+  cinema_data:
